@@ -11,6 +11,7 @@ import json
 import pickle
 import sys
 import time
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # 윈도우 cp949 콘솔·리디렉션에서 한글/특수문자 출력 오류 방지
 
 import pandas as pd
 

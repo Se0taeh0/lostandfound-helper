@@ -1,6 +1,7 @@
 """human test set 정성 평가: 손으로 쓴 문장 → 슬롯 추출 + top-3 검색 결과 출력."""
 import sys
 from pathlib import Path
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # 윈도우 cp949 콘솔·리디렉션에서 한글/특수문자 출력 오류 방지
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pickle
