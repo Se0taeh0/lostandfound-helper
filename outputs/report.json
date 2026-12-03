@@ -1,0 +1,79 @@
+{
+  "eda": {
+    "n_records": 13713,
+    "desc_missing_rate": 0.5986,
+    "n_stations": 229,
+    "n_item_canon": 2815,
+    "top12_items": {
+      "bag": 1797,
+      "carry bag": 814,
+      "purse": 810,
+      "bottle": 784,
+      "earbuds": 567,
+      "lunch box": 559,
+      "cash": 522,
+      "watch": 459,
+      "helmet": 380,
+      "umbrella": 360,
+      "phone": 245,
+      "metro card": 185
+    },
+    "top12_coverage": 0.5456,
+    "date_range": [
+      "2021-12-15",
+      "2024-03-21"
+    ]
+  },
+  "ner_rule_f1": 0.9117,
+  "ner_bilstm_crf_f1": 0.6843,
+  "retrieval_oracle_slots": {
+    "recall@1": 0.955,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr": 0.9762
+  },
+  "retrieval_e2e_rule_ner": {
+    "recall@1": 0.8325,
+    "recall@5": 0.935,
+    "recall@10": 0.9475,
+    "mrr": 0.8769
+  },
+  "retrieval_e2e_bilstm": {
+    "recall@1": 0.8875,
+    "recall@5": 0.9525,
+    "recall@10": 0.97,
+    "mrr": 0.9202
+  },
+  "fusion_coefficients": {
+    "s_item": 3.655,
+    "s_attr": 3.686,
+    "s_loc": 8.272,
+    "s_date": 9.517,
+    "attr_missing": 1.73
+  },
+  "verification": {
+    "precision": 0.9983,
+    "recall": 0.9983,
+    "f1": 0.9983,
+    "confusion_matrix": [
+      [
+        2999,
+        1
+      ],
+      [
+        1,
+        599
+      ]
+    ],
+    "threshold": 0.9407
+  },
+  "verification_desc_missing": 1.0,
+  "verification_desc_present": 0.9959,
+  "ablation_f1": {
+    "full": 0.9983,
+    "-s_item": 0.9983,
+    "-s_attr": 0.9992,
+    "-s_loc": 0.9876,
+    "-s_date": 0.9795
+  }
+}

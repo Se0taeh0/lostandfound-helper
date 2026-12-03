@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delhi Metro Lost &amp; Found — 자동 매칭 데모</title>
+<style>
+  /* 디자인: 델리 지하철 안내판(wayfinding signage).
+     스코어 4종 = 노선색 4종(레드/그린/블루/옐로), 스코어 값 = 노선 위 '역' 마커. */
+  :root{
+    --ink:#16181d; --board:#1d2026; --paper:#eceef1; --card:#ffffff;
+    --line-item:#d32f2f; --line-attr:#2e7d32; --line-loc:#1565c0; --line-date:#c79100;
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--ink);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+  .board{background:var(--board);color:#fff;padding:26px 20px 20px}
+  .board .inner,main{max-width:860px;margin:0 auto;padding:0 4px}
+  .board h1{font-size:1.35rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em}
+  .board p{color:#b8bdc7;font-size:.85rem;margin-top:6px}
+  .routes{display:flex;height:6px;margin-top:16px;border-radius:3px;overflow:hidden}
+  .routes span{flex:1}
+  main{padding:26px 4px 60px}
+  .ticket{display:flex;gap:10px}
+  .ticket input{flex:1;padding:14px 16px;font-size:1rem;border:2px solid var(--ink);
+                border-radius:8px;background:var(--card)}
+  .ticket input:focus{outline:3px solid var(--line-loc);outline-offset:1px}
+  .ticket button{padding:14px 26px;font-size:.95rem;font-weight:800;letter-spacing:.08em;
+                 text-transform:uppercase;border:none;border-radius:8px;cursor:pointer;
+                 background:var(--ink);color:#fff}
+  .ticket button:focus-visible{outline:3px solid var(--line-date)}
+  .hint{margin-top:10px;font-size:.8rem;color:var(--muted)}
+  .hint code{background:#fff;border:1px solid #d6dae0;border-radius:4px;padding:1px 6px;cursor:pointer}
+  #slots{margin:22px 0 6px;font-size:.85rem;display:none}
+  #slots b{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;color:var(--muted);margin-right:4px}
+  #slots span.val{background:#fff;border-radius:4px;padding:2px 8px;margin-right:12px;border:1px solid #d6dae0}
+  .card{background:var(--card);border-radius:10px;padding:16px 18px;margin-top:14px;
+        border:1px solid #dfe3e8;display:grid;grid-template-columns:44px 1fr;gap:14px}
+  .rank{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:flex;
+        align-items:center;justify-content:center;font-weight:800;font-family:ui-monospace,monospace}
+  .card.verified .rank{background:var(--line-attr)}
+  .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+  .head .item{font-weight:800;font-size:1.05rem;text-transform:uppercase}
+  .badge{font-size:.7rem;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:4px;
+         text-transform:uppercase}
+  .badge.ok{background:#e5f2e7;color:var(--line-attr)}
+  .badge.no{background:#eef0f3;color:var(--muted)}
+  .meta{font-size:.83rem;color:var(--muted);margin-top:2px;font-family:ui-monospace,monospace}
+  .desc{font-size:.88rem;margin-top:6px}
+  .lines{margin-top:12px;display:grid;gap:8px}
+  .line{display:grid;grid-template-columns:52px 1fr 48px;gap:10px;align-items:center}
+  .line .lbl{font-size:.68rem;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+  .track{position:relative;height:4px;border-radius:2px;background:#e2e5ea}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;transition:width .5s ease}
+  .track .stn{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#fff;
+              border:3px solid;transform:translate(-50%,-50%);transition:left .5s ease}
+  .line .num{font-size:.75rem;font-family:ui-monospace,monospace;text-align:right}
+  .prob{margin-top:10px;font-size:.8rem;font-family:ui-monospace,monospace}
+  #status{margin-top:20px;font-size:.9rem;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){.track .fill,.track .stn{transition:none}}
+  @media (max-width:560px){.ticket{flex-direction:column}.card{grid-template-columns:1fr}.rank{display:none}}
+</style>
+</head>
+<body>
+<header class="board">
+  <div class="inner">
+    <h1>Delhi Metro Lost &amp; Found</h1>
+    <p>분실물 자동 매칭 — 문장 하나로 13,000건에서 후보를 찾고, 스코어 분해로 이유를 보여줍니다.</p>
+    <div class="routes" aria-hidden="true">
+      <span style="background:var(--line-item)"></span><span style="background:var(--line-attr)"></span>
+      <span style="background:var(--line-loc)"></span><span style="background:var(--line-date)"></span>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="ticket">
+    <input id="q" type="text" placeholder="예: i lost my black bag at rajiv chowk on 15/03/2023"
+           aria-label="분실물 설명 문장">
+    <button id="go">Search</button>
+  </div>
+  <p class="hint">예시 클릭:
+    <code>i lost my black bag at rajiv chowk on 15/03/2023</code>
+    <code>did anyone find a red umbrella at kashmere gate on 2 january 2023</code>
+  </p>
+  <div id="slots"></div>
+  <div id="results"></div>
+  <p id="status">문장을 입력하면 추출된 슬롯과 top-k 후보가 표시됩니다.</p>
+</main>
+<script>
+const API = window.API_URL || "";   // Vercel 배포 시 NEXT_PUBLIC_API_URL에 해당
+const LINES = [
+  ["s_item","ITEM","--line-item"], ["s_attr","ATTR","--line-attr"],
+  ["s_loc","LOC","--line-loc"],   ["s_date","DATE","--line-date"],
+];
+const $ = id => document.getElementById(id);
+
+async function search(){
+  const q = $("q").value.trim();
+  if(!q) return;
+  $("status").textContent = "검색 중…";
+  $("results").innerHTML = ""; $("slots").style.display = "none";
+  try{
+    const r = await fetch(API + "/search", {method:"POST",
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify({query:q, top_k:10})});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    render(await r.json());
+  }catch(e){
+    $("status").textContent = "서버에 연결하지 못했습니다 (" + e.message + "). 백엔드가 켜져 있는지 확인하세요: uvicorn backend.app:app";
+  }
+}
+
+function esc(s){const d=document.createElement("div");d.textContent=s??"";return d.innerHTML}
+
+function render(data){
+  const s = data.slots;
+  $("slots").innerHTML = ["item","attr","loc","date"]
+    .map(k=>`<b>${k}</b><span class="val">${esc(s[k])||"—"}</span>`).join("");
+  $("slots").style.display = "block";
+  if(!data.results.length){$("status").textContent="후보가 없습니다."; return}
+  $("status").textContent = `상위 ${data.results.length}건 — 초록 원은 threshold 통과(verified) 후보`;
+  $("results").innerHTML = data.results.map(r=>{
+    const bars = LINES.map(([k,lbl,cv])=>{
+      const v = r.score_breakdown[k];
+      const pct = v==null ? 0 : Math.round(v*100);
+      const num = v==null ? "결측" : v.toFixed(2);
+      return `<div class="line"><span class="lbl">${lbl}</span>
+        <div class="track"><div class="fill" style="width:${pct}%;background:var(${cv})"></div>
+        <div class="stn" style="left:${pct}%;border-color:var(${cv})"></div></div>
+        <span class="num">${num}</span></div>`;
+    }).join("");
+    return `<div class="card${r.verified?" verified":""}">
+      <div class="rank">${r.rank}</div>
+      <div>
+        <div class="head"><span class="item">${esc(r.item_name)}</span>
+          <span class="badge ${r.verified?"ok":"no"}">${r.verified?"verified":"candidate"}</span></div>
+        <div class="meta">${esc(r.station_name)} · 접수 ${r.receiving_date} · #${r.record_id}</div>
+        ${r.description?`<div class="desc">${esc(r.description)}</div>`:""}
+        <div class="lines">${bars}</div>
+        <div class="prob">match probability ${r.match_probability.toFixed(3)}</div>
+      </div></div>`;
+  }).join("");
+}
+
+$("go").addEventListener("click", search);
+$("q").addEventListener("keydown", e=>{if(e.key==="Enter") search()});
+document.querySelectorAll(".hint code").forEach(c=>c.addEventListener("click",()=>{$("q").value=c.textContent;search()}));
+</script>
+</body>
+</html>

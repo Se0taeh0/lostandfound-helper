@@ -1,0 +1,12 @@
+# human test set (4장(1) ③): 팀원이 직접 손으로 쓴 문장 — 템플릿과 무관한 최종 평가용.
+# 형식: 문장 그대로 한 줄씩. scripts 없이 python -m tools.human_eval 로 슬롯 추출 확인.
+hey so i was on the metro yesterday and i think my brown leather wallet fell out at rajiv chowk
+lost umbrella!! blue one, kashmere gate, jan 2nd
+i left a tiffin box in the coach, got off at dwarka on 10/02/2023 morning
+my kid lost his school bag somewhere around huda city centre last friday 3 march
+black samsung phone missing, last used near new delhi station on 15 march 2023
+please check if a red helmet was submitted at botanical garden on 5/6/2023
+i cannot remember the station but i lost golden watch on 20/01/2023
+someone took my seat and i forgot my laptop bag at chandni chowk 12 december 2022
+water bottle green colour lost at anand vihar
+documents file with certificates lost near karol bagh on 7 july 2023
