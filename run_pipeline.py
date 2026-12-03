@@ -64,7 +64,7 @@ def main(skip_ner=False):
         res = evaluate_ner(model, vocab, test_q)
         report["ner_bilstm_crf_f1"] = round(res["overall_f1"], 4)
         print(res["report"])
-        (config.OUTPUT_DIR / "ner_report.txt").write_text(res["report"])
+        (config.OUTPUT_DIR / "ner_report.txt").write_text(res["report"], encoding="utf-8")
         import torch
         torch.save({"state_dict": model.state_dict(), "itos": vocab.itos}, config.OUTPUT_DIR / "ner_model.pt")
         ner_for_search = NeuralNER(model, vocab, rule_ner)
@@ -114,7 +114,7 @@ def main(skip_ner=False):
     # ---- 7) 저장 ----
     with open(config.OUTPUT_DIR / "fusion_model.pkl", "wb") as f:
         pickle.dump(fusion, f)
-    with open(config.OUTPUT_DIR / "report.json", "w") as f:
+    with open(config.OUTPUT_DIR / "report.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
 
     # 데모 확인
