@@ -7,7 +7,7 @@ koreanized2.csv 이어폰 무선/유선 분류 수정
 import csv, re, random, hashlib
 from pathlib import Path
 
-FILE = Path(r"C:\Users\USER\Desktop\git\lost-and-found\data\delhimetrorail_kr_stations_koreanized2.csv")
+FILE = Path(__file__).resolve().parent.parent / "data" / "delhimetrorail_kr_stations_koreanized2.csv"
 
 def rng(seed): return random.Random(hashlib.md5(seed.encode()).hexdigest())
 def weighted(opts, seed):

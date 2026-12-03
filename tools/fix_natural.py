@@ -8,7 +8,7 @@ koreanized2.csv 자연스러운 한국식 표현으로 정리
 import csv, re, sys
 from pathlib import Path
 
-FILE = Path(r"C:\Users\USER\Desktop\git\lost-and-found\data\delhimetrorail_kr_stations_koreanized2.csv")
+FILE = Path(__file__).resolve().parent.parent / "data" / "delhimetrorail_kr_stations_koreanized2.csv"
 
 # ── 제거/교체 패턴 ──────────────────────────────────────────────────────────
 REMOVE_WORDS = [

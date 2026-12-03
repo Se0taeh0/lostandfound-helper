@@ -8,7 +8,7 @@ koreanized2.csv 최종 수정
 import csv, re, random, hashlib
 from pathlib import Path
 
-FILE = Path(r"C:\Users\USER\Desktop\git\lost-and-found\data\delhimetrorail_kr_stations_koreanized2.csv")
+FILE = Path(__file__).resolve().parent.parent / "data" / "delhimetrorail_kr_stations_koreanized2.csv"
 
 def rng(seed): return random.Random(hashlib.md5(seed.encode()).hexdigest())
 def pick(lst, seed): return rng(seed).choice(lst)

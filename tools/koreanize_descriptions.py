@@ -12,8 +12,8 @@ delhimetrorail_kr_stations_patched.csv → koreanized.csv
 import csv, re, random, hashlib
 from pathlib import Path
 
-INPUT  = Path(r"C:\Users\USER\Desktop\git\lost-and-found\data\delhimetrorail_kr_stations_patched.csv")
-OUTPUT = Path(r"C:\Users\USER\Desktop\git\lost-and-found\data\delhimetrorail_kr_stations_koreanized2.csv")
+INPUT  = Path(__file__).resolve().parent.parent / "data" / "delhimetrorail_kr_stations_patched.csv"
+OUTPUT = Path(__file__).resolve().parent.parent / "data" / "delhimetrorail_kr_stations_koreanized2.csv"
 
 # ── 시드 기반 난수 ──────────────────────────────────────────────────────────
 def rng(seed: str) -> random.Random:

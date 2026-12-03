@@ -7,10 +7,11 @@ CSV description 컬럼을 한국식으로 패치하는 스크립트.
 import csv
 import json
 import re
+import sys
 import time
 from pathlib import Path
 
-PYTHON = r"C:\Users\USER\AppData\Local\Python\bin\python3.exe"
+PYTHON = sys.executable
 DATA_FILE = Path(__file__).parent.parent / "data" / "delhimetrorail_kr_stations.csv"
 OUTPUT_FILE = Path(__file__).parent.parent / "data" / "delhimetrorail_kr_stations_patched.csv"
 CACHE_FILE = Path(__file__).parent.parent / "data" / ".desc_translation_cache.json"

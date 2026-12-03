@@ -14,7 +14,7 @@
 
 ```bash
 pip install -r requirements.txt
-# data/delhimetrorail.csv 가 있어야 합니다 (동봉됨)
+# data/delhimetrorail.csv 동봉됨 (출처·라이선스는 아래 '데이터 출처' 참고)
 
 python run_pipeline.py            # 전체: EDA → 합성 → NER 학습 → 검색/검증 평가 → 모델 저장 (~1분, CPU)
 python run_pipeline.py --skip-ner # BiLSTM-CRF 학습 생략 (규칙 NER만, ~25초)
@@ -86,9 +86,20 @@ python image/train_classifier.py                       # ResNet18: fc → layer4
   이 파일 상단 `API` 상수를 백엔드 URL로 지정.
 - **Fallback**: 일정 부족 시 Gradio 래핑만으로 공개 URL 확보 가능 (반나절).
 
+## 데이터 출처
+
+- `data/delhimetrorail.csv`: Abhishek Tiwari, [Delhi Metro Lost and Found Dataset](https://www.kaggle.com/datasets/forgetabhi/delhi-metro-lost-and-found-dataset) (Kaggle, 2024), DOI [10.34740/kaggle/dsv/7920005](https://doi.org/10.34740/kaggle/dsv/7920005). 라이선스 **Apache 2.0**. DMRC 분실물 센터 기록(2021.12~2024.03, 13,000여 건)으로, 이 저장소에는 원본 그대로 포함했습니다.
+- `data/delhimetrorail_kr_stations*.csv`: 위 데이터를 한국어로 가공한 파생 파일입니다.
+
+## `tools/` 데이터 가공 스크립트
+
+`fix_*.py`, `koreanize_descriptions.py`, `patch_descriptions_kr.py`는 한국어 파생 CSV를 만들 때 한 번 쓴 스크립트입니다.
+파이프라인 실행에는 필요 없습니다. 경로는 저장소 기준이지만, `koreanize_descriptions.py`의 입력인
+`data/delhimetrorail_kr_stations_patched.csv`는 저장소에 포함되어 있지 않아 이 단계는 그대로 재실행되지 않습니다.
+
 ## 재현성
 
-- 시드 고정(`src/config.py: SEED=42`, torch/numpy/random 모두), `requirements.txt` 동봉,
+- 시드 고정(`src/config.py: SEED=42`, torch/numpy/random 모두), `requirements.txt` 동봉(저장된 `fusion_model.pkl`과 맞추려고 scikit-learn은 1.8.0으로 고정),
   데이터 생성(합성) 로직 전부 커밋 — 기획서 7장 체크리스트의 재현성 항목 충족.
 
 ## 한계 (보고서 명시용, 기획서 4장)
