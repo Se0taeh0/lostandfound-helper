@@ -108,3 +108,4 @@ python image/train_classifier.py                       # ResNet18: fc → layer4
 2. 이미지↔레코드 연결의 인위성 — S_item 신호로 역할 한정, 실서비스 가정 명시.
 3. receiving_date ≠ 분실일 — 비대칭 감쇠로 반영했으나 τ는 합성 lag 분포에 의존.
 4. 인근 역 그래프 미구현 — 4장(7)에 따라 정확/퍼지 일치로 축소 (노선 데이터 결합 시 확장 가능).
+
