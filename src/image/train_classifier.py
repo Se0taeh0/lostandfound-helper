@@ -7,7 +7,7 @@ S_item 교차 확인 신호까지만 담당한다. 레코드 검증 모델이 �
 ⚠️ ColorJitter는 분류기 학습에만 사용 — dominant color 추출과 병행 금지 (2-3 ④).
 
 실행: Colab T4 등 GPU 환경 권장.
-    python image/train_classifier.py --data data/openimages_crops --epochs-head 3 --epochs-ft 5
+    python src/image/train_classifier.py --data data/openimages_crops --epochs-head 3 --epochs-ft 5
 """
 import argparse
 

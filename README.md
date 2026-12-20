@@ -10,15 +10,26 @@
                                    S_loc  S_date
 ```
 
+## 폴더 안내
+
+| 폴더 | 내용 |
+| --- | --- |
+| [src/](src) | 텍스트 검색·검증 파이프라인과 [사진 분류 코드](src/image) |
+| [scripts/](scripts) | 전체 실행, 사람 평가, 데이터 한글화·보정 |
+| [backend/](backend) | FastAPI 서버, 데모 화면, Docker 설정 |
+| [data/](data) | 원본과 한글화한 CSV, 평가 문장 |
+| [notebooks/](notebooks) | 단계별 실행 노트북 |
+| [outputs/](outputs) | 학습 모델과 평가 결과 |
+
 ## 실행 방법
 
 ```bash
 pip install -r requirements.txt
 # data/delhimetrorail.csv 동봉됨 (출처·라이선스는 아래 '데이터 출처' 참고)
 
-python run_pipeline.py            # 전체: EDA → 합성 → NER 학습 → 검색/검증 평가 → 모델 저장 (~1분, CPU)
-python run_pipeline.py --skip-ner # BiLSTM-CRF 학습 생략 (규칙 NER만, ~25초)
-python tools/human_eval.py        # human test set 정성 평가
+python scripts/run_pipeline.py            # 전체: EDA → 합성 → NER 학습 → 검색/검증 평가 → 모델 저장 (~1분, CPU)
+python scripts/run_pipeline.py --skip-ner # BiLSTM-CRF 학습 생략 (규칙 NER만, ~25초)
+python scripts/human_eval.py        # human test set 정성 평가
 
 uvicorn backend.app:app --port 8000   # 웹 데모 → http://localhost:8000
 ```
@@ -38,8 +49,8 @@ uvicorn backend.app:app --port 8000   # 웹 데모 → http://localhost:8000
 | 2-4 융합 방식 A | `src/fusion.py` | 로지스틱 회귀 + **S_attr 결측 지시자**, valid F1 최대점 threshold |
 | 4장(0) 2-stage | `src/search.py` | 검색(고정 가중치 top-k) → 검증(LR 확률 재정렬 + 판정) |
 | 2-5 평가 | `src/evaluate.py` | Recall@1/5/10·MRR(oracle vs **end-to-end**), P/R/F1·PR curve, **ablation**, 결측 그룹별 F1 |
-| 4장(1) human test set | `data/human_test_set.txt`, `tools/human_eval.py` | 손으로 쓴 문장 정성 평가 |
-| 2-3 이미지 파트 | `image/` | 클래스 매핑 테이블, fiftyone 부분 다운로드+bbox 크롭, ResNet18 2단계 전이학습, dominant color |
+| 4장(1) human test set | `data/human_test_set.txt`, `scripts/human_eval.py` | 손으로 쓴 문장 정성 평가 |
+| 2-3 이미지 파트 | `src/image/` | 클래스 매핑 테이블, fiftyone 부분 다운로드+bbox 크롭, ResNet18 2단계 전이학습, dominant color |
 | 6장 웹 배포 | `backend/` | FastAPI `/search`(스코어 분해 JSON), CORS, 데모 UI, HF Spaces용 Dockerfile |
 
 언어 정책은 **3장 선택지 A(영어 통일, 권장안)** 를 채택했습니다. 데이터셋 전체가 영어이므로
@@ -71,12 +82,12 @@ DB와 직접 매칭이 가능하고 구현 최단 경로입니다.
 
 ```bash
 pip install fiftyone
-python image/download_openimages.py --per-class 400   # 클래스 필터 다운로드 (~1-2GB) — 전체 다운로드 금지
-python image/train_classifier.py                       # ResNet18: fc → layer4 미세조정 2단계
+python src/image/download_openimages.py --per-class 400   # 클래스 필터 다운로드 (~1-2GB) — 전체 다운로드 금지
+python src/image/train_classifier.py                       # ResNet18: fc → layer4 미세조정 2단계
 ```
 
 역할 한정(기획서 2-3 ①): 분류기는 **S_item 교차 확인 신호**까지만 담당. 실서비스에서는 접수 시
-직원 촬영 사진을 입력으로 가정. CLIP은 4장(8)에 따라 제외, dominant color(`image/dominant_color.py`)까지만.
+직원 촬영 사진을 입력으로 가정. CLIP은 4장(8)에 따라 제외, dominant color(`src/image/dominant_color.py`)까지만.
 
 ## 배포 (기획서 6장)
 
@@ -91,7 +102,7 @@ python image/train_classifier.py                       # ResNet18: fc → layer4
 - `data/delhimetrorail.csv`: Abhishek Tiwari, [Delhi Metro Lost and Found Dataset](https://www.kaggle.com/datasets/forgetabhi/delhi-metro-lost-and-found-dataset) (Kaggle, 2024), DOI [10.34740/kaggle/dsv/7920005](https://doi.org/10.34740/kaggle/dsv/7920005). 라이선스 **Apache 2.0**. DMRC 분실물 센터 기록(2021.12~2024.03, 13,000여 건)으로, 이 저장소에는 원본 그대로 포함했습니다.
 - `data/delhimetrorail_kr_stations*.csv`: 위 데이터를 한국어로 가공한 파생 파일입니다.
 
-## `tools/` 데이터 가공 스크립트
+## `scripts/` 데이터 가공 스크립트
 
 `fix_*.py`, `koreanize_descriptions.py`, `patch_descriptions_kr.py`는 한국어 파생 CSV를 만들 때 한 번 쓴 스크립트입니다.
 파이프라인 실행에는 필요 없습니다. 경로는 저장소 기준이지만, `koreanize_descriptions.py`의 입력인

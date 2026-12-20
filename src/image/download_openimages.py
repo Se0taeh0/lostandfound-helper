@@ -6,7 +6,7 @@
 
 실행 환경: Colab/Kaggle (GPU 불필요, 다운로드만). 이 저장소의 CPU 파이프라인과 독립.
     pip install fiftyone
-    python image/download_openimages.py --per-class 400 --out data/openimages_crops
+    python src/image/download_openimages.py --per-class 400 --out data/openimages_crops
 """
 import argparse
 from pathlib import Path

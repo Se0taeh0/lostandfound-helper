@@ -4,13 +4,16 @@
 4) 검색 단계 평가(Recall@k, MRR)  5) 융합 LR 학습 + 검증 단계 평가(P/R/F1, PR curve)
 6) ablation  7) 모델·리포트 저장 (backend가 로드)
 
-사용: python run_pipeline.py [--skip-ner]   # --skip-ner: BiLSTM-CRF 학습 생략(규칙 NER만)
+사용: python scripts/run_pipeline.py [--skip-ner]   # --skip-ner: BiLSTM-CRF 학습 생략(규칙 NER만)
 """
 import argparse
 import json
 import pickle
 import sys
 import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # 윈도우 cp949 콘솔·리디렉션에서 한글/특수문자 출력 오류 방지
 
 import pandas as pd
